@@ -1,57 +1,115 @@
-import React from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import React, { useEffect, useState } from 'react';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { useRouter } from 'expo-router';
+import apiClient from '../../src/api/client';
 import { useAuth } from '../../src/context/AuthContext';
 
 export default function DashboardScreen() {
   const { user, logout } = useAuth();
+  const router = useRouter();
+  const [summary, setSummary] = useState<any>(null);
+
+  useEffect(() => {
+    if (user?.role === 'student') {
+      apiClient.get('/analytics/student/me').then((res) => setSummary(res.data.summary));
+    } else if (user?.role === 'teacher') {
+      apiClient.get('/analytics/teacher/overview').then((res) => setSummary(res.data));
+    } else if (user?.role === 'admin') {
+      apiClient.get('/analytics/admin/overview').then((res) => setSummary(res.data));
+    }
+  }, [user]);
 
   return (
-    <View style={styles.container}>
-      <View style={styles.card}>
+    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
+      <View style={styles.heroCard}>
         <Text style={styles.greeting}>Welcome, {user?.name}</Text>
         <Text style={styles.meta}>
-          Role: {user?.role} • {user?.email}
+          {user?.role?.toUpperCase()} • {user?.xp || 0} XP
         </Text>
-        <Pressable style={styles.logoutButton} onPress={logout}>
-          <Text style={styles.logoutText}>Sign Out</Text>
+      </View>
+
+      {user?.role === 'student' && (
+        <View style={styles.grid}>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Avg Accuracy</Text>
+            <Text style={styles.statValue}>{summary?.avgAccuracy || 0}%</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Quizzes</Text>
+            <Text style={styles.statValue}>{summary?.totalAttempts || 0}</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Due Revisions</Text>
+            <Text style={styles.statValue}>{summary?.dueRetentionCount || 0}</Text>
+          </View>
+          <View style={styles.statBox}>
+            <Text style={styles.statLabel}>Mistakes</Text>
+            <Text style={styles.statValue}>{summary?.activeMistakesCount || 0}</Text>
+          </View>
+        </View>
+      )}
+
+      <View style={styles.actionsCard}>
+        <Text style={styles.sectionTitle}>Quick Actions</Text>
+        <Pressable style={styles.actionBtn} onPress={() => router.push('/(tabs)/quizzes')}>
+          <Text style={styles.actionText}>Take Adaptive / Standard Quiz</Text>
+        </Pressable>
+        <Pressable style={styles.actionBtn} onPress={() => router.push('/retention' as any)}>
+          <Text style={styles.actionText}>Retention & Mistake Practice</Text>
+        </Pressable>
+        <Pressable style={styles.actionBtn} onPress={() => router.push('/live' as any)}>
+          <Text style={styles.actionText}>Join Live Quiz Battle</Text>
         </Pressable>
       </View>
-    </View>
+
+      <Pressable style={styles.logoutButton} onPress={logout}>
+        <Text style={styles.logoutText}>Sign Out</Text>
+      </Pressable>
+    </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    padding: 16,
-    backgroundColor: '#F8FAFC',
+  container: { flex: 1, backgroundColor: '#F8FAFC' },
+  content: { padding: 16, gap: 14 },
+  heroCard: {
+    backgroundColor: '#4F46E5',
+    borderRadius: 16,
+    padding: 20,
   },
-  card: {
+  greeting: { fontSize: 20, fontWeight: '700', color: '#FFFFFF' },
+  meta: { fontSize: 13, color: '#E0E7FF', marginTop: 4 },
+  grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
+  statBox: {
+    width: '48%',
     backgroundColor: '#FFFFFF',
     borderRadius: 14,
-    padding: 20,
+    padding: 16,
     borderWidth: 1,
     borderColor: '#E2E8F0',
   },
-  greeting: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#0F172A',
+  statLabel: { fontSize: 12, color: '#64748B' },
+  statValue: { fontSize: 22, fontWeight: '700', color: '#0F172A', marginTop: 4 },
+  actionsCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 16,
+    padding: 16,
+    borderWidth: 1,
+    borderColor: '#E2E8F0',
+    gap: 10,
   },
-  meta: {
-    fontSize: 14,
-    color: '#64748B',
-    marginTop: 6,
-    marginBottom: 16,
+  sectionTitle: { fontSize: 15, fontWeight: '700', color: '#0F172A' },
+  actionBtn: {
+    backgroundColor: '#EEF2FF',
+    padding: 14,
+    borderRadius: 10,
   },
+  actionText: { color: '#4338CA', fontWeight: '600', fontSize: 14 },
   logoutButton: {
     backgroundColor: '#FEE2E2',
-    paddingVertical: 10,
-    borderRadius: 8,
+    paddingVertical: 12,
+    borderRadius: 10,
     alignItems: 'center',
   },
-  logoutText: {
-    color: '#B91C1C',
-    fontWeight: '600',
-  },
+  logoutText: { color: '#B91C1C', fontWeight: '600' },
 });
