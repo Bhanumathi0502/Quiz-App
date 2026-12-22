@@ -1,0 +1,17 @@
+{
+  "name": "quizmaster-intelligence",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QuizMaster Intelligence – Smart Adaptive Quiz and Learning Assessment System",
+  "workspaces": [
+    "packages/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "dev:api": "npm run dev --workspace=apps/api",
+    "dev:web": "npm run dev --workspace=apps/web",
+    "dev:mobile": "npm run start --workspace=apps/mobile",
+    "test:api": "npm test --workspace=apps/api",
+    "build:web": "npm run build --workspace=apps/web"
+  }
+}

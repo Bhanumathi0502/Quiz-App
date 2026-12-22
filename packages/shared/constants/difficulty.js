@@ -1,0 +1,23 @@
+const DIFFICULTY_LEVELS = Object.freeze({
+  VERY_EASY: 1,
+  EASY: 2,
+  MEDIUM: 3,
+  HARD: 4,
+  EXPERT: 5,
+});
+
+const ADAPTIVE_CONFIG = Object.freeze({
+  INITIAL_ABILITY: 3.0,
+  MIN_ABILITY: 1.0,
+  MAX_ABILITY: 5.0,
+  FAST_ANSWER_MS: 12000,
+  HIGH_CONFIDENCE_THRESHOLD: 4,
+});
+
+const RETENTION_INTERVALS = Object.freeze([1, 3, 7, 30]);
+
+module.exports = {
+  DIFFICULTY_LEVELS,
+  ADAPTIVE_CONFIG,
+  RETENTION_INTERVALS,
+};
