@@ -3,6 +3,7 @@ const { Server } = require('socket.io');
 const app = require('./app');
 const env = require('./config/env');
 const { connectDatabase } = require('./config/db');
+const { registerLiveQuizHandlers } = require('./sockets/liveQuiz.handler');
 
 async function startServer() {
   await connectDatabase();
@@ -15,6 +16,7 @@ async function startServer() {
     },
   });
 
+  registerLiveQuizHandlers(io);
   app.set('io', io);
 
   server.listen(env.port, () => {
